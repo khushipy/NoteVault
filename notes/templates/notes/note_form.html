@@ -1,7 +1,107 @@
-{% extends "base.html" %} {% block content %}
-<form method="post">
-  {% csrf_token %} {{ form.as_p }}
-  <button type="submit">Save</button>
-  <a href="{% url 'note_list' %}">Cancel</a>
-</form>
+{% extends "base.html" %}
+
+{% block title %}{% if form.instance.pk %}Edit Note{% else %}New Note{% endif %} - NoteVault{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-md-8 col-lg-6">
+    <div class="card shadow-sm">
+      <div class="card-header bg-white py-3">
+        <h2 class="h5 mb-0">
+          <i class="bi bi-pencil-square text-primary me-2"></i>
+          {% if form.instance.pk %}Edit Note{% else %}Create New Note{% endif %}
+        </h2>
+      </div>
+      <div class="card-body">
+        <form method="post" class="needs-validation" novalidate>
+          {% csrf_token %}
+          
+          {% if form.non_field_errors %}
+            <div class="alert alert-danger">
+              {% for error in form.non_field_errors %}
+                {{ error }}
+              {% endfor %}
+            </div>
+          {% endif %}
+          
+          <div class="mb-3">
+            <label for="{{ form.title.id_for_label }}" class="form-label fw-bold">
+              Title
+              {% if form.title.field.required %}<span class="text-danger">*</span>{% endif %}
+            </label>
+            <input type="text" 
+                   class="form-control form-control-lg {% if form.title.errors %}is-invalid{% endif %}" 
+                   id="{{ form.title.id_for_label }}" 
+                   name="{{ form.title.name }}" 
+                   value="{{ form.title.value|default:'' }}" 
+                   placeholder="Enter note title"
+                   required>
+            {% if form.title.errors %}
+              <div class="invalid-feedback">
+                {% for error in form.title.errors %}
+                  {{ error }}
+                {% endfor %}
+              </div>
+            {% endif %}
+          </div>
+          
+          <div class="mb-4">
+            <label for="{{ form.content.id_for_label }}" class="form-label fw-bold">
+              Content
+              {% if form.content.field.required %}<span class="text-danger">*</span>{% endif %}
+            </label>
+            <textarea 
+              class="form-control {% if form.content.errors %}is-invalid{% endif %}" 
+              id="{{ form.content.id_for_label }}" 
+              name="{{ form.content.name }}" 
+              rows="8" 
+              placeholder="Write your note here..."
+              required>{{ form.content.value|default:'' }}</textarea>
+            {% if form.content.errors %}
+              <div class="invalid-feedback">
+                {% for error in form.content.errors %}
+                  {{ error }}
+                {% endfor %}
+              </div>
+            {% endif %}
+          </div>
+          
+          <div class="d-flex justify-content-between align-items-center">
+            <a href="{% url 'note_list' %}" class="btn btn-outline-secondary">
+              <i class="bi bi-arrow-left me-1"></i> Cancel
+            </a>
+            <button type="submit" class="btn btn-primary">
+              <i class="bi bi-save me-1"></i> Save Note
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% block extra_js %}
+<script>
+// Enable Bootstrap form validation
+(function () {
+  'use strict'
+  
+  // Fetch all the forms we want to apply custom Bootstrap validation styles to
+  var forms = document.querySelectorAll('.needs-validation')
+  
+  // Loop over them and prevent submission
+  Array.prototype.slice.call(forms)
+    .forEach(function (form) {
+      form.addEventListener('submit', function (event) {
+        if (!form.checkValidity()) {
+          event.preventDefault()
+          event.stopPropagation()
+        }
+        
+        form.classList.add('was-validated')
+      }, false)
+    })
+})()
+</script>
+{% endblock %}
 {% endblock %}

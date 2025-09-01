@@ -1,0 +1,20 @@
+{% extends "base.html" %} {% block content %}
+<form method="get" action=".">
+  <input type="text" name="q" placeholder="Search notes..." value="{{ q }}" />
+  <button type="submit">Search</button>
+  <a href="{% url 'note_create' %}">New Note</a>
+</form>
+
+<ul>
+  {% for note in notes %}
+  <li>
+    <strong>{{ note.title }}</strong><br />
+    {{ note.content|truncatechars:200 }}<br />
+    <a href="{% url 'note_update' note.pk %}">Edit</a> |
+    <a href="{% url 'note_delete' note.pk %}">Delete</a>
+  </li>
+  {% empty %}
+  <li>No notes found.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

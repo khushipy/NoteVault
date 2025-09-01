@@ -1,0 +1,7 @@
+{% extends "base.html" %} {% block content %}
+<form method="post">
+  {% csrf_token %} {{ form.as_p }}
+  <button type="submit">Save</button>
+  <a href="{% url 'note_list' %}">Cancel</a>
+</form>
+{% endblock %}
